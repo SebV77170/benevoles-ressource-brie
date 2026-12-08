@@ -66,16 +66,14 @@ class Month
     public function getWeeks(): int
     {
         $start = $this->getStartingDay();
-        
-        $end = (clone $start)->modify('+1 month -1 day');
-        
-        $weeks = intval($end->format('W')) - intval($start->format('W')) + 1;
-        
-        if ($weeks < 0) {
-            $weeks = 52+$weeks;
-            
-        }
-        return $weeks;
+
+        // Le calendrier affiche des semaines du lundi au dimanche. Les numéros
+        // de semaine ISO ne permettent pas de compter correctement les rangées
+        // lorsque le mois chevauche une année ayant une semaine 53.
+        $leadingDays = (int) $start->format('N') - 1;
+        $daysInMonth = (int) $start->format('t');
+
+        return intdiv($leadingDays + $daysInMonth - 1, 7) + 1;
     }
 
     /**
